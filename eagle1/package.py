@@ -18,7 +18,8 @@ DELIVERABLES = [  # (n°, nom du livrable, fichier source)
     (6, "Rapport", "docs/rapport_eagle1.pdf"),
 ]
 # Code source complet (les livrables .py importent eagle1.core) : de quoi tout relancer avec Docker
-SOURCE = ["eagle1", "notebooks", "tests", "docs/build_report.py", "models/eagle1_best.zip", "models/eagle1_best.json",
+SOURCE = ["eagle1", "notebooks", "tests", "docs/build_report.py", "docs/build_guide.py", "docs/pdf_style.py",
+          "docs/guide_complet_eagle1.pdf", "models/eagle1_best.zip", "models/eagle1_best.json",
           "Dockerfile", "docker-compose.yml", "pyproject.toml", "uv.lock", ".env", ".dockerignore", "README.md"]
 
 

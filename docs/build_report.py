@@ -6,85 +6,17 @@ Les chiffres sont relus dans results/ : le rapport reste cohérent après un ré
 import json
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib import font_manager
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER
+from pdf_style import BLUE, ORANGE, P, bullets, figure, footer, table
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
-                                TableStyle)
+from reportlab.platypus import KeepTogether, PageBreak, SimpleDocTemplate, Spacer, Table
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS, MEDIA, DOCS = ROOT / "results", ROOT / "media", ROOT / "docs"
 FIG = DOCS / "figures"
 OUT = DOCS / "rapport_eagle1.pdf"
-
-# --- Police : DejaVu (livrée avec matplotlib) pour les accents, γ, θ, ε, ≥ ----------------------------------
-for name, file in (("DejaVu", "DejaVuSans.ttf"), ("DejaVu-Bold", "DejaVuSans-Bold.ttf"),
-                   ("DejaVu-Oblique", "DejaVuSans-Oblique.ttf"), ("DejaVuMono", "DejaVuSansMono.ttf")):
-    pdfmetrics.registerFont(TTFont(name, str(Path(matplotlib.get_data_path()) / "fonts" / "ttf" / file)))
-pdfmetrics.registerFontFamily("DejaVu", normal="DejaVu", bold="DejaVu-Bold", italic="DejaVu-Oblique",
-                              boldItalic="DejaVu-Bold")
-
-BLUE, ORANGE, GRAY = "#4C72B0", "#DD8452", "#6b7280"
-ss = getSampleStyleSheet()
-S = {
-    "title": ParagraphStyle("t", parent=ss["Title"], fontName="DejaVu-Bold", fontSize=24, leading=30),
-    "subtitle": ParagraphStyle("st", fontName="DejaVu", fontSize=12, leading=16, alignment=TA_CENTER,
-                               textColor=colors.HexColor(GRAY)),
-    "h1": ParagraphStyle("h1", fontName="DejaVu-Bold", fontSize=16, leading=20, spaceBefore=6, spaceAfter=8,
-                         textColor=colors.HexColor("#1f3a68")),
-    "h2": ParagraphStyle("h2", fontName="DejaVu-Bold", fontSize=12, leading=15, spaceBefore=8, spaceAfter=4,
-                         textColor=colors.HexColor("#1f3a68")),
-    "p": ParagraphStyle("p", fontName="DejaVu", fontSize=9.5, leading=13.5, spaceAfter=5),
-    "small": ParagraphStyle("s", fontName="DejaVu", fontSize=8, leading=10.5, textColor=colors.HexColor(GRAY)),
-    "box": ParagraphStyle("b", fontName="DejaVu", fontSize=9.5, leading=13.5, backColor=colors.HexColor("#eef3fb"),
-                          borderColor=colors.HexColor("#c9d6ee"), borderWidth=0.6, borderPadding=7,
-                          spaceBefore=6, spaceAfter=10),
-    "cell": ParagraphStyle("c", fontName="DejaVu", fontSize=8, leading=10),
-    "cellb": ParagraphStyle("cb", fontName="DejaVu-Bold", fontSize=8, leading=10, textColor=colors.white),
-    "code": ParagraphStyle("code", fontName="DejaVuMono", fontSize=8, leading=10.5,
-                           backColor=colors.HexColor("#f4f4f5"), borderPadding=5, spaceBefore=4, spaceAfter=8),
-}
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.spines.top": False,
-                     "axes.spines.right": False, "figure.dpi": 150})
-
-
-def P(text, style="p"):
-    return Paragraph(text, S[style])
-
-
-def bullets(items):
-    return [P(f"•&nbsp;&nbsp;{it}") for it in items]
-
-
-def table(rows, widths, header=True):
-    data = [[Paragraph(str(c), S["cellb" if header and i == 0 else "cell"]) for c in row] for i, row in enumerate(rows)]
-    t = Table(data, colWidths=[w * cm for w in widths], repeatRows=1 if header else 0)
-    style = [("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#d4d4d8")),
-             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-             ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
-             ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]
-    if header:
-        style.append(("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f3a68")))
-    t.setStyle(TableStyle(style))
-    return t
-
-
-def figure(path, width_cm, caption=None):
-    from PIL import Image as PILImage
-    w, h = PILImage.open(path).size
-    img = Image(str(path), width=width_cm * cm, height=width_cm * cm * h / w)
-    return KeepTogether([img, P(caption, "small")]) if caption else img
-
 
 # --- Données ---------------------------------------------------------------------------------------------
 exps = {json.loads(f.read_text(encoding="utf-8"))["name"]: json.loads(f.read_text(encoding="utf-8"))
@@ -434,16 +366,7 @@ A(table([["Terme", "Définition courte"],
          ["VecEnv", "Plusieurs copies de l'environnement simulées en parallèle"]], [4.5, 11.5]))
 
 
-def on_page(canvas, doc):
-    if doc.page > 1:
-        canvas.saveState()
-        canvas.setFont("DejaVu", 7.5)
-        canvas.setFillColor(colors.HexColor(GRAY))
-        canvas.drawString(2 * cm, 1.2 * cm, "Eagle-1 — pilote automatique par apprentissage par renforcement")
-        canvas.drawRightString(A4[0] - 2 * cm, 1.2 * cm, f"page {doc.page}")
-        canvas.restoreState()
-
-
+on_page = footer("Eagle-1 — pilote automatique par apprentissage par renforcement")
 SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.8 * cm,
                   bottomMargin=1.8 * cm, title="Eagle-1 — rapport", author="Projet Eagle-1").build(
     story, onFirstPage=on_page, onLaterPages=on_page)

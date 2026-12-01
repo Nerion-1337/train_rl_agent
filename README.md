@@ -56,7 +56,7 @@ Tout s'exécute dans **Docker** ; les dépendances et le venv sont gérés par *
 | [Exercice 3](notebooks/exercice_3_dqn_cartpole.ipynb) | CartPole-v1 | DQN manuel PyTorch puis Stable-Baselines3 | SB3 ajusté **500 ± 0** |
 | [**Mission**](notebooks/mission_eagle1_lunarlander.ipynb) | LunarLander-v3 | Exploration, choix d'algorithme, optimisation, évaluation, déploiement | **274,9 ± 19,1** |
 
-**Démarche de la mission** (détaillée dans le notebook et le [rapport PDF](docs/rapport_eagle1.pdf)) :
+**Démarche de la mission** (détaillée dans le notebook et le [rapport PDF](docs/rapport_eagle1.pdf)). Pour tout comprendre pas à pas — chaque exercice, chaque fichier, les notions vulgarisées avec des exemples chiffrés et un glossaire — lire le **[guide complet](docs/guide_complet_eagle1.pdf)** :
 
 ```mermaid
 flowchart LR
@@ -95,6 +95,7 @@ même budget n'a pas suffi — c'est la principale piste d'amélioration.
 | Tableau de bord : récompenses, moyenne, écart-type, décisions selon la circonstance | [eagle1/dashboard.py](eagle1/dashboard.py) (Streamlit) | ✅ |
 | Notebooks des exercices 1 à 3 | [notebooks/](notebooks/) | ✅ |
 | Rapport explicatif (démarche, interprétation, notions essentielles) | [docs/rapport_eagle1.pdf](docs/rapport_eagle1.pdf) | ✅ |
+| Guide pédagogique complet (exercices, mission, fichiers, glossaire illustré) | [docs/guide_complet_eagle1.pdf](docs/guide_complet_eagle1.pdf) | ✅ |
 
 | Exigence | Où c'est vérifié |
 |---|---|
@@ -134,7 +135,7 @@ train_rl_agent/
 ├── notebooks/                    # Exercices 1-3 + notebook de la mission
 │   └── rl_viz.py                 # GIF d'épisodes + graphiques 3D Plotly (exercices)
 ├── tests/test_api.py             # Tests de l'API (dont le critère ≥ 200)
-├── docs/                         # Rapport PDF + son générateur
+├── docs/                         # Rapport + guide complet (PDF) et leurs générateurs
 ├── models/                       # eagle1_best.zip (production) + experiments/*.zip
 ├── results/                      # experiments/*.json, curves/*.npz, final_evaluation.json, eagle1.db
 ├── media/                        # Vidéo, GIF, graphiques 3D
@@ -299,7 +300,7 @@ docker compose exec jupyter uv run --no-sync pytest -q
 docker compose run --rm --no-deps jupyter uv run --no-sync jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 notebooks/exercice_1_cartpole_bases.ipynb notebooks/exercice_2_qlearning_frozenlake.ipynb notebooks/exercice_3_dqn_cartpole.ipynb notebooks/mission_eagle1_lunarlander.ipynb
 ```
 
-**Régénérer la vidéo et le rapport** :
+**Régénérer la vidéo, le rapport et le guide** :
 
 ```powershell
 docker compose exec jupyter uv run --no-sync python -m eagle1.video
@@ -307,6 +308,10 @@ docker compose exec jupyter uv run --no-sync python -m eagle1.video
 
 ```powershell
 docker compose exec jupyter uv run --no-sync python docs/build_report.py
+```
+
+```powershell
+docker compose exec jupyter uv run --no-sync python docs/build_guide.py
 ```
 
 ---
